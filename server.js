@@ -33,12 +33,19 @@ const MODELS = {
 };
 
 // ---------- 2. 에이전트 목록 (agents.json) ----------
+function agentKey(a) {
+  if (a.provider === "compatible") return process.env[a.keyEnv] || "";
+  return KEYS[a.provider] || "";
+}
+
 function loadAgents() {
   const list = JSON.parse(fs.readFileSync(path.join(__dirname, "agents.json"), "utf8"));
-  return list.map((a) => ({
-    ...a,
-    connected: a.provider === "manual" ? false : Boolean(KEYS[a.provider]),
-  }));
+  return list
+    .filter((a) => a.enabled !== false)
+    .map((a) => ({
+      ...a,
+      connected: a.provider === "manual" ? false : Boolean(agentKey(a)),
+    }));
 }
 
 // ---------- 3. AI 서비스별 호출 함수 (어댑터) ----------
@@ -62,21 +69,45 @@ async function callAnthropic(system, prompt) {
   return data.content.filter((c) => c.type === "text").map((c) => c.text).join("\n");
 }
 
-async function callOpenAI(system, prompt) {
-  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+async function safeFetch(label, url, opts) {
+  try {
+    return await fetch(url, opts);
+  } catch {
+    throw new Error(`${label} 오류: 서버에 연결하지 못했습니다. 인터넷 연결이나 agents.json 의 baseUrl 을 확인하세요.`);
+  }
+}
+
+// OpenAI 방식(채팅 완성 API)을 따르는 모든 서비스에 공통으로 사용
+// (ChatGPT, Grok, Mistral, DeepSeek, Perplexity, Meta Muse 등)
+async function callChatCompletions({ url, key, model, label }, system, prompt) {
+  const r = await safeFetch(label, url, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${KEYS.openai}` },
+    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: MODELS.openai,
+      model,
       messages: [
         { role: "system", content: system },
         { role: "user", content: prompt },
       ],
     }),
   });
-  const data = await r.json();
-  if (!r.ok) throw new Error(`ChatGPT 오류: ${data.error?.message || r.status}`);
+  const text = await r.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`${label} 오류: 응답을 읽을 수 없습니다 (${r.status})`);
+  }
+  if (!r.ok) throw new Error(`${label} 오류: ${data.error?.message || data.message || r.status}`);
   return data.choices[0].message.content;
+}
+
+async function callOpenAI(system, prompt) {
+  return callChatCompletions(
+    { url: "https://api.openai.com/v1/chat/completions", key: KEYS.openai, model: MODELS.openai, label: "ChatGPT" },
+    system,
+    prompt
+  );
 }
 
 async function callGemini(system, prompt) {
@@ -161,10 +192,15 @@ async function runSubtask(agentId, instruction, task) {
       output: `이 에이전트(${agent.name})는 API가 연결되어 있지 않습니다.\n아래 지시문을 복사해 ${agent.name}에 직접 붙여넣고, 받은 답을 이 칸에 붙여넣어 주세요.\n\n---\n${instruction}`,
     };
   }
-  if (!KEYS[agent.provider]) return { demo: true, output: demoReply(agent.name, instruction) };
+  if (!agent.connected) return { demo: true, output: demoReply(agent.name, instruction) };
 
   const system = `너는 '${agent.name}' 에이전트다. 역할: ${agent.role}. 팀의 전체 업무 중 너에게 배정된 부분만 충실히 수행하라.`;
   const prompt = `[전체 업무]\n${task}\n\n[너에게 배정된 업무]\n${instruction}`;
+  if (agent.provider === "compatible") {
+    const model = (agent.modelEnv && process.env[agent.modelEnv]) || agent.model;
+    const url = agent.baseUrl.replace(/\/$/, "") + "/chat/completions";
+    return { output: await callChatCompletions({ url, key: agentKey(agent), model, label: agent.name }, system, prompt) };
+  }
   return { output: await ask(agent.provider, system, prompt) };
 }
 
@@ -226,7 +262,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  const on = Object.entries(KEYS).filter(([, v]) => v).map(([k]) => k);
+  const on = loadAgents().filter((a) => a.connected).map((a) => a.name);
   console.log("==============================================");
   console.log(" AI 오케스트레이션 대시보드가 실행되었습니다.");
   console.log(` 브라우저에서 열기: http://localhost:${PORT}`);

@@ -1,6 +1,6 @@
 # AI 오케스트레이션 대시보드 (MVP)
 
-업무 하나를 입력하면 **총괄 AI(기본: Claude)** 가 업무를 하위 업무로 나누고, 각 하위 업무를 역할에 맞는 **AI 에이전트(ChatGPT·Claude·Gemini 등)** 에게 배정합니다. 에이전트들의 결과를 나란히 보여준 뒤, 총괄 AI가 하나의 최종 결과물로 합쳐 줍니다.
+업무 하나를 입력하면 **총괄 AI(기본: Claude)** 가 업무를 하위 업무로 나누고, 각 하위 업무를 역할에 맞는 **AI 에이전트(Claude·ChatGPT·Gemini·Muse·Perplexity·Grok·Mistral·DeepSeek 등)** 에게 배정합니다. 에이전트들의 결과를 나란히 보여준 뒤, 총괄 AI가 하나의 최종 결과물로 합쳐 줍니다.
 
 ```
 [업무 입력] → [총괄 AI가 업무 분할·배정] → [에이전트들이 동시에 작업] → [결과 확인·수정] → [최종 결과 통합]
@@ -8,7 +8,7 @@
 
 - 프로그래밍 지식 없이 **설치 1회 + 더블클릭**으로 실행됩니다.
 - API 키가 하나도 없어도 **데모 모드**로 화면과 흐름을 먼저 확인할 수 있습니다.
-- Pickle·Muse·HASA처럼 API가 없는 서비스는 **복사·붙여넣기 방식**으로 함께 쓸 수 있습니다.
+- Pickle·HASA처럼 API가 없는 서비스는 **복사·붙여넣기 방식**으로 함께 쓸 수 있습니다.
 
 ---
 
@@ -42,11 +42,26 @@ Node.js는 이 프로그램을 돌려 주는 실행 도구입니다.
 
 API 키는 각 AI 서비스를 프로그램에서 부를 수 있게 해 주는 "비밀번호"입니다. **사용량만큼 요금이 부과**되므로, 각 사이트에서 결제 수단 등록과 사용 한도 설정을 함께 해 두세요. (ChatGPT Plus·Claude Pro 같은 채팅 구독과는 별도 요금입니다.)
 
-| AI | 발급 주소 | .env 항목 |
-|---|---|---|
-| Claude | https://console.anthropic.com → API Keys | `ANTHROPIC_API_KEY` |
-| ChatGPT | https://platform.openai.com/api-keys | `OPENAI_API_KEY` |
-| Gemini | https://aistudio.google.com/apikey | `GEMINI_API_KEY` |
+> 💡 **처음에는 총괄 AI 1개(Claude 권장) + 1~2개만** 연결해 보시고, 필요할 때 늘리는 것을 권장합니다. 총괄 AI(업무 분할·통합)는 Claude·ChatGPT·Gemini 중 하나의 키가 반드시 있어야 하며, 나머지 AI는 하위 업무 담당으로만 쓰입니다.
+
+### 가입 가이드 (대부분 "Continue with Google" 로 Google 계정 가입 가능)
+
+| AI (기본 역할) | 가입·키 발급 주소 | 키 발급 위치 | 무료 사용 | .env 항목 |
+|---|---|---|---|---|
+| **Claude** (보고서 작성·총괄) | https://console.anthropic.com | Settings → API Keys → Create Key | 없음(크레딧 선충전) | `ANTHROPIC_API_KEY` |
+| **ChatGPT** (초안·요약) | https://platform.openai.com | 우측 상단 프로필 → API keys | 없음(크레딧 선충전) | `OPENAI_API_KEY` |
+| **Gemini** (자료 조사) | https://aistudio.google.com/apikey | Get API key → Create API key | **있음**(일일 한도 내 무료) | `GEMINI_API_KEY` |
+| **Muse – Meta** (창의 기획) | https://dev.meta.ai | 대시보드 → API Keys | 없음(사용량 과금) | `META_API_KEY` |
+| **Perplexity** (웹 검색 조사) | https://www.perplexity.ai/account/api | API 탭 → Generate API Key | 없음(크레딧 충전) | `PERPLEXITY_API_KEY` |
+| **Grok – xAI** (비판적 검토) | https://console.x.ai | API Keys → Create API Key | 없음(크레딧 충전) | `XAI_API_KEY` |
+| **Mistral** (번역·교정) | https://console.mistral.ai/api-keys | API Keys → Create new key | **있음**(무료 체험 플랜, 한도 낮음) | `MISTRAL_API_KEY` |
+| **DeepSeek** (계산·논리 점검) | https://platform.deepseek.com/api_keys | API keys → Create new API key | 없음(저가 충전식) | `DEEPSEEK_API_KEY` |
+| **Pickle** | 공개 API 없음 (기기·앱 서비스) | – | – | 복사·붙여넣기 |
+| **HASA** | 공개 API 확인 불가 | – | – | 복사·붙여넣기 |
+
+- 무료 여부·요금은 각 사가 수시로 바꿉니다(2026년 12월 기준). 가입 후 **Billing(결제) 메뉴에서 월 사용 한도**를 꼭 설정하세요.
+- 가입·약관 동의·결제수단 등록은 본인 인증이 필요하므로 직접 진행해 주세요.
+- HASA가 정확히 어떤 서비스인지(웹 주소) 알려 주시면 API 연결 가능 여부를 다시 확인해 드립니다.
 
 ## 5단계. 키 넣기 (.env 파일)
 
@@ -58,7 +73,7 @@ API 키는 각 AI 서비스를 프로그램에서 부를 수 있게 해 주는 "
    ANTHROPIC_API_KEY=sk-ant-xxxxxxxx
    ```
 4. 검은 창을 닫고 `start.bat`(또는 `start.command`)을 다시 실행합니다.
-   검은 창에 `연결된 AI: anthropic, openai ...` 처럼 표시되면 성공입니다.
+   검은 창에 `연결된 AI: Claude, ChatGPT ...` 처럼 표시되면 성공입니다.
 
 > ⚠️ `.env` 파일은 비밀번호와 같습니다. 다른 사람에게 보내거나 GitHub에 올리지 마세요. (이 저장소는 `.env` 가 자동으로 올라가지 않도록 설정되어 있습니다.)
 
@@ -69,7 +84,7 @@ API 키는 각 AI 서비스를 프로그램에서 부를 수 있게 해 주는 "
 1. **① 업무 입력** 칸에 맡길 일을 적고 **업무 나누기** 를 누릅니다.
 2. 총괄 AI가 2~5개 하위 업무로 나누고, 각 에이전트가 동시에 작업합니다.
 3. **②** 카드에서 에이전트별 결과를 확인합니다. 카드 안 내용은 직접 고칠 수 있습니다.
-   - `직접 입력 필요` 표시 카드(Pickle·Muse·HASA 등): 지시문을 복사해 해당 서비스에 넣고, 받은 답을 카드에 붙여넣습니다.
+   - `직접 입력 필요` 표시 카드(Pickle·HASA 등): 지시문을 복사해 해당 서비스에 넣고, 받은 답을 카드에 붙여넣습니다.
 4. **③ 최종 결과 합치기** 를 누르면 총괄 AI가 결론 우선 형식으로 통합합니다.
 5. **결과 복사** 로 보고서·메일 등에 붙여넣습니다.
 
@@ -82,12 +97,19 @@ API 키는 각 AI 서비스를 프로그램에서 부를 수 있게 해 주는 "
 { "id": "gemini", "name": "Gemini", "provider": "gemini", "role": "자료 조사, 사실 확인, 데이터 정리" }
 ```
 
-- `provider` 에 쓸 수 있는 값: `anthropic`(Claude), `openai`(ChatGPT), `gemini`(Gemini), `manual`(복사·붙여넣기)
+- 쓰지 않을 에이전트는 `"enabled": false` 로 바꾸면 화면과 배정에서 빠집니다.
+- `provider` 에 쓸 수 있는 값: `anthropic`(Claude), `openai`(ChatGPT), `gemini`(Gemini), `compatible`(OpenAI 호환 API를 제공하는 모든 서비스), `manual`(복사·붙여넣기)
+- **새 AI 추가**: OpenAI 호환 API를 제공하는 서비스라면 아래처럼 한 덩어리를 추가하고 `.env` 에 키를 넣으면 됩니다.
+  ```json
+  { "id": "새이름", "name": "표시 이름", "provider": "compatible",
+    "baseUrl": "https://api.서비스주소/v1", "keyEnv": "새이름_API_KEY",
+    "model": "모델이름", "role": "맡길 역할", "enabled": true }
+  ```
 - 같은 AI로 역할만 다른 에이전트를 여러 개 둘 수도 있습니다. (예: Claude를 "보고서 작성"과 "리스크 검토" 두 명으로) `id` 만 서로 다르게 하면 됩니다.
 
 ### 총괄 AI·모델 바꾸기 — `.env`
 - `ORCHESTRATOR=anthropic` → `openai` 또는 `gemini` 로 바꾸면 총괄 AI가 바뀝니다. 지정한 AI의 키가 없으면 키가 있는 다른 AI가 자동으로 맡습니다.
-- 각 서비스가 새 모델을 내면 `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL` 값만 바꾸면 됩니다. 기본값은 2026년 12월 기준 각 사 문서에서 확인한 이름이며, 오류(`model not found` 등)가 나면 각 사 모델 목록 페이지에서 최신 이름으로 바꿔 주세요.
+- 각 서비스가 새 모델을 내면 `.env` 의 `..._MODEL` 값만 바꾸면 됩니다. 기본값은 2026년 12월 기준 각 사 문서에서 확인한 이름이며, 오류(`model not found` 등)가 나면 각 사 모델 목록 페이지에서 최신 이름으로 바꿔 주세요.
 
 ## 자주 묻는 문제
 
