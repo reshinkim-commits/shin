@@ -1,0 +1,8 @@
+{
+  "name": "ai-orchestration-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "여러 AI를 역할별 에이전트로 두고 업무를 분담시키는 개인 대시보드",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
