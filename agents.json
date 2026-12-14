@@ -84,9 +84,13 @@
   },
   {
     "id": "hasa",
-    "name": "HASA",
-    "provider": "manual",
-    "role": "(공개 API 확인 불가) 직접 복사·붙여넣기로 사용",
+    "name": "HASA (경북 AI 서비스허브)",
+    "provider": "compatible",
+    "baseUrl": "https://open.hasa.re.kr/v1",
+    "keyEnv": "HASA_API_KEY",
+    "modelEnv": "HASA_MODEL",
+    "model": "qwen3-coder",
+    "role": "코드 작성, 엑셀 수식·데이터 처리 보조 (무료 공공 오픈소스 AI)",
     "enabled": true
   }
 ]
